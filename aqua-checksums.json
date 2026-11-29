@@ -21,8 +21,8 @@
       "algorithm": "sha256"
     },
     {
-      "id": "http/dl.k8s.io/v1.37.2/bin/linux/amd64/kubectl",
-      "checksum": "C04487523E7AA7D1493F7808174C899DB93D7A9CF57531420CD76B9BD415F8F4",
+      "id": "http/dl.k8s.io/v1.37.3/bin/linux/amd64/kubectl",
+      "checksum": "9A1B55AF2795B25DD288DBEF62387DB9B5530087AB918D28C6AD067F2E3CB07C",
       "algorithm": "sha256"
     },
     {

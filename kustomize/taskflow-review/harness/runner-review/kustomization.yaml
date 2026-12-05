@@ -65,7 +65,7 @@ patches:
       # digest で固定する。
       - op: replace
         path: /spec/jobTemplate/template/spec/containers/0/image
-        value: registry.infra.tgy.io/agents/runner:latest@sha256:99b5ff68e2aa9d702f31d1cf10043f8913415cc500ab50053828b24a004a157a
+        value: registry.infra.tgy.io/agents/runner:latest@sha256:56c612fa15f1340976aeae4f2f2e2d1d3478f77454f18798ea9096660e0e8c06
       - op: replace
         path: /spec/jobTemplate/template/spec/containers/0/command
         value: [bash, -c]

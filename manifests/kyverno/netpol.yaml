@@ -1,12 +1,16 @@
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: kyverno-migrate-resources
+  name: kyverno-hook-jobs
   namespace: kyverno
 spec:
   endpointSelector:
-    matchLabels:
-      batch.kubernetes.io/job-name: kyverno-migrate-resources
+    matchExpressions:
+      - key: batch.kubernetes.io/job-name
+        operator: In
+        values:
+          - kyverno-check-legacy-policies
+          - kyverno-migrate-resources
   egress:
     - toEntities:
         - kube-apiserver

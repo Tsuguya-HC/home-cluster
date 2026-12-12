@@ -5,7 +5,7 @@ metadata:
 spec:
   failurePolicy: Ignore
   webhookConfiguration:
-    timeoutSeconds: 30
+    timeoutSeconds: 10
   validationActions: [Audit]
   autogen:
     podControllers:

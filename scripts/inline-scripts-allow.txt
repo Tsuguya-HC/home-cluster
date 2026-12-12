@@ -71,7 +71,6 @@ manifests/claude-code/taskflow-smoke-workspace.yaml::SC2012::latest=$(ls /shelf 
 # その他。個別には未精査。
 kustomize/taskflow-review/flow/judge/base/handler.yaml::SC2034::検証) SKILL=review-verify; ANTHROPIC_CUSTOM_HEADERS="x-tf-handler: taskflow-review-verify" ;;
 manifests/argo/image-digest-audit.yaml::SC2254::$p)
-manifests/argo/image-digest-audit.yaml::SC2254::case "$ref" in $p) skipped=1 ;; esac
 manifests/argo/node-shutdown-wft.yaml::SC3037::echo -n "$EXEC_ROLE" > /tmp/exec-role
 manifests/argo/node-shutdown-wft.yaml::SC3037::echo -n "$IPS" > /tmp/ips
 manifests/argo/pluto-check.yaml::SC2129::cat /tmp/pluto-cluster.txt >> /tmp/pr-body.txt

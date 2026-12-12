@@ -4,6 +4,8 @@ metadata:
   name: talos-build
   namespace: argocd
   annotations:
+    # atomic な spec の変更を既定の diff は live に戻して Synced と誤判定する（argoproj/argo-cd#27625）
+    argocd.argoproj.io/compare-options: IncludeMutationWebhook=true
     notifications.argoproj.io/subscribe.on-deployed.argo-events: ""
 spec:
   project: argo

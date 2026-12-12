@@ -26,8 +26,8 @@
       "algorithm": "sha256"
     },
     {
-      "id": "http/get.helm.sh/helm-v4.3.2-linux-amd64.tar.gz",
-      "checksum": "D1C0278D46BEAB79582D7E50F5B3DC206944BA8E577CDE618513FD07DAA53983",
+      "id": "http/get.helm.sh/helm-v4.3.3-linux-amd64.tar.gz",
+      "checksum": "6CDF79E68DA335E67F615C89C9FF090FF4733DBFEF5EE8FD5F93FFBDD7460656",
       "algorithm": "sha256"
     },
     {

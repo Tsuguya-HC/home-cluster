@@ -36,6 +36,19 @@ spec:
           if event.body.release == nil then return false end
           if event.body.release.prerelease ~= true then return false end
           return true
+    # 対象を main の schedule / workflow_dispatch に限るのは、fork の PR の run を拾わないため。
+    - name: build-failed
+      eventSourceName: github-webhook
+      eventName: talos-build
+      filters:
+        script: |-
+          if event.body == nil then return false end
+          if event.body.action ~= "completed" then return false end
+          local run = event.body.workflow_run
+          if run == nil then return false end
+          if run.event ~= "schedule" and run.event ~= "workflow_dispatch" then return false end
+          if run.head_branch ~= "main" then return false end
+          return run.conclusion == "failure" or run.conclusion == "timed_out" or run.conclusion == "startup_failure"
   triggers:
     - template:
         name: secureboot-build
@@ -60,4 +73,51 @@ spec:
             - src:
                 dependencyName: release
                 dataKey: body.release.tag_name
+              dest: spec.arguments.parameters.0.value
+    # 通知は workflowDefaults の exit hook が失敗した Workflow について送る。termination-log に
+    # 書いた URL がその本文に載るので、わざと失敗させる。
+    - template:
+        name: report-build-failure
+        conditions: "build-failed"
+        argoWorkflow:
+          operation: submit
+          source:
+            resource:
+              apiVersion: argoproj.io/v1alpha1
+              kind: Workflow
+              metadata:
+                generateName: talos-image-build-failed-
+                namespace: argo
+              spec:
+                serviceAccountName: workflow-executor
+                entrypoint: report
+                arguments:
+                  parameters:
+                    - name: run-url
+                      value: ""
+                templates:
+                  - name: report
+                    container:
+                      image: registry.infra.tgy.io/tools/argo-tools:latest@sha256:aaf50f2677b5089678e8633d7f749f9d1009321fdc1fa9ae9fb9bceaed7a6bbd
+                      command: [sh, -c]
+                      args:
+                        - printf '%s' "$RUN_URL" > /dev/termination-log; exit 1
+                      env:
+                        - name: RUN_URL
+                          value: "{{workflow.parameters.run-url}}"
+                      resources:
+                        requests:
+                          cpu: 10m
+                          memory: 16Mi
+                        limits:
+                          memory: 64Mi
+                      securityContext:
+                        allowPrivilegeEscalation: false
+                        readOnlyRootFilesystem: true
+                        capabilities:
+                          drop: [ALL]
+          parameters:
+            - src:
+                dependencyName: build-failed
+                dataKey: body.workflow_run.html_url
               dest: spec.arguments.parameters.0.value

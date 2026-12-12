@@ -41,6 +41,7 @@ spec:
         method: POST
       events:
         - release
+        - workflow_run
       webhookSecret:
         name: talos-custom-build-github-webhook
         key: credential

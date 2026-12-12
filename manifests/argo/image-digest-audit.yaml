@@ -40,8 +40,8 @@ rules:
   # 検証鍵と署名リポジトリの対応表をポリシーから引くため。鍵をこの監査に
   # 複製すると、片方だけ回した瞬間に「Kyverno は落とすがここは通す」嘘の
   # 監査になる。出所はポリシーひとつに保つ。
-  - apiGroups: [kyverno.io]
-    resources: [clusterpolicies]
+  - apiGroups: [policies.kyverno.io]
+    resources: [imagevalidatingpolicies]
     verbs: [get]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
@@ -59,9 +59,8 @@ subjects:
 ---
 # Kyverno の mutateDigest は admission 時に :latest を digest へ解決して Pod spec
 # に焼き込む。その artifact を Harbor の retention が消すと、Pod は既存レイヤの
-# まま動き続けるが、死んだ瞬間に存在しない digest を要求して復帰不能になる
-# (しかも verifyDigest が digest なしの Deployment 更新を拒むので rollout も
-# 効かない)。2026-08-19 の memory がこれで 4 時間停止した。
+# まま動き続けるが、死んだ瞬間に存在しない digest を要求して復帰不能になる。
+# 2026-08-19 の memory がこれで 4 時間停止した。
 #
 # retention を「直近 push 15 件 OR 30 日」に広げ、Renovate に digest をピンさせる
 # ようにしたので通常は起きない。ただしどちらも Renovate が回り続けている前提に
@@ -118,23 +117,21 @@ spec:
           - |
             set -eu
 
-            POLICY=$(kubectl get clusterpolicy verify-image-signatures -o json)
+            POLICY=$(kubectl get imagevalidatingpolicies.policies.kyverno.io verify-image-signatures -o json)
 
             printf '%s' "$POLICY" | jq -r '
-              [.spec.rules[].verifyImages[].attestors[].entries[].keys.publicKeys] | unique
+              [.spec.attestors[].cosign.key.data] | unique
               | if length == 1 then .[0]
                 else error("policy carries \(length) distinct public keys; this audit assumes one")
                 end
             ' > /tmp/cosign.pub
 
-            # 署名の置き場の候補はポリシーの attestor entry から引く（ここに書くとポリシーと
+            # 署名の置き場の候補はポリシーの attestor から引く（ここに書くとポリシーと
             # ずれる）。"-" はイメージと同じリポジトリ。
             printf '%s' "$POLICY" | jq -r '
-              .spec.rules[].verifyImages[]
-              | . as $v
-              | [(.imageReferences | join(" ")),
-                 ((.skipImageReferences // []) | join(" ")),
-                 ([.attestors[].entries[] | (.repository // $v.repository // "-")] | unique | join(" "))] | @tsv
+              .spec
+              | [([.matchImageReferences[].glob] | join(" ")),
+                 ([.attestors[].cosign | (.source.repository // "-")] | unique | join(" "))] | @tsv
             ' > /tmp/rules.tsv
 
             # レジストリに届かないことと digest が消えたことは、呼び出し側から
@@ -289,16 +286,10 @@ spec:
                 line=$(sed -n "${n}p" /tmp/rules.tsv)
                 n=$((n + 1))
 
-                skipped=0
-                for p in $(printf '%s\n' "$line" | cut -f2); do
-                  case "$ref" in $p) skipped=1 ;; esac
-                done
-                [ "$skipped" = 0 ] || continue
-
                 for p in $(printf '%s\n' "$line" | cut -f1); do
                   case "$ref" in
                     $p)
-                      sigrepos=$(printf '%s\n' "$line" | cut -f3)
+                      sigrepos=$(printf '%s\n' "$line" | cut -f2)
                       matched=1
                       break
                       ;;
@@ -309,7 +300,7 @@ spec:
 
               if [ "$matched" = 0 ]; then
                 echo "UNCOVERED $ref"
-                echo "          no verifyImages rule matches it — Kyverno is not checking this image"
+                echo "          the image verification policy does not match it — Kyverno is not checking this image"
                 echo "          at all, so nothing would notice if it were replaced."
                 FAILED=1
                 continue

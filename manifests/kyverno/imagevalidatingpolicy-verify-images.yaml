@@ -3,10 +3,10 @@ kind: ImageValidatingPolicy
 metadata:
   name: verify-image-signatures
 spec:
-  failurePolicy: Ignore
+  failurePolicy: Fail
   webhookConfiguration:
-    timeoutSeconds: 10
-  validationActions: [Audit]
+    timeoutSeconds: 30
+  validationActions: [Deny]
   autogen:
     podControllers:
       controllers: []

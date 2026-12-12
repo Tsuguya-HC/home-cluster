@@ -26,7 +26,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: horenso
-          image: registry.infra.tgy.io/tools/horenso:latest@sha256:ca3ce26855fa4c0e8d2cec2c5faa06a40670df49a4011bcf364536af65fe3e25
+          image: registry.infra.tgy.io/tools/horenso:latest@sha256:8bd1729791ba95f5f674df48a3d187ca584a117475dd4fcaf2ddf6286fdfd802
           ports:
             - containerPort: 3000
               protocol: TCP

@@ -36,3 +36,5 @@ spec:
       kind: MutatingWebhookConfiguration
     - group: kyverno.io
       kind: '*'
+    - group: policies.kyverno.io
+      kind: '*'

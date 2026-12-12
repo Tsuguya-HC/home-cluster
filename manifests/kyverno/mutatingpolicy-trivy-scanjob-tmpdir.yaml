@@ -1,0 +1,50 @@
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
+metadata:
+  name: trivy-scanjob-tmpdir
+  annotations:
+    policies.kyverno.io/description: >-
+      trivy names its temp dir after the PID, which is identical in every
+      container of a scan job pod, so parallel scanners collide on the shared
+      /tmp emptyDir and delete each other's files. Give each scan container its
+      own emptyDir and point TMPDIR at it. /tmp/trivy/.cache and /tmp/scan stay
+      shared. See aquasecurity/trivy-operator#2859.
+spec:
+  failurePolicy: Fail
+  autogen:
+    podControllers:
+      controllers: []
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        resources: ["pods"]
+        # Pod spec は作成後 immutable。UPDATE で発火すると job-tracking
+        # finalizer の除去まで API に弾かれるので CREATE 限定にする
+        operations: ["CREATE"]
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: trivy-system
+    objectSelector:
+      matchLabels:
+        app.kubernetes.io/managed-by: trivy-operator
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: >-
+          Object{
+            spec: Object.spec{
+              volumes: object.spec.containers.map(c, Object.spec.volumes{
+                name: 'tmpdir-' + c.name,
+                emptyDir: Object.spec.volumes.emptyDir{}
+              }),
+              containers: object.spec.containers.map(c, Object.spec.containers{
+                name: c.name,
+                env: [Object.spec.containers.env{name: 'TMPDIR', value: '/tmp/private-' + c.name}],
+                volumeMounts: [Object.spec.containers.volumeMounts{
+                  name: 'tmpdir-' + c.name,
+                  mountPath: '/tmp/private-' + c.name
+                }]
+              })
+            }
+          }

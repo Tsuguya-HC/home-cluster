@@ -1,0 +1,56 @@
+# privileged コンテナが runc で起動すると、その特権は**ホストの**特権になる。
+# claude-code-build / image-build を PSA privileged にしてあるのは「ゲスト VM の中で
+# 特権を持ちたい」からで（Block ボリュームの mkfs、BuildKit）、成立条件は
+# runtimeClassName: kata が付いていること。**namespace は runtime の境界ではないので、
+# 書き忘れた Pod は PSA を通り抜けて runc で本物のホスト特権を取る。**
+#
+# 対象を「privileged を要求している Pod」に絞ってある。namespace 全体に kata を強制すると、
+# Argo が全 workflow に付ける discord-notify の exit hook Pod（curl するだけ、kata 不要）まで
+# 弾いてしまう。守りたいのは特権の置き場所であって、namespace の均質性ではない。
+#
+# kube-system / monitoring / trivy-system も PSA privileged だが対象に入れない。あちらは
+# ホストのデバイスとカーネルを見に行く本物のノードエージェントで、kata の中では機能しない。
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-kata-runtime
+  annotations:
+    policies.kyverno.io/description: >-
+      A privileged container in the build namespaces must run under the kata
+      RuntimeClass. Those namespaces are PSA-privileged so a container can hold
+      privileges inside the guest VM; without runtimeClassName the very same pod
+      spec is admitted and scheduled on runc, where those privileges are the
+      host's. PSA cannot express this — it validates the security context, not
+      the runtime the pod lands on.
+spec:
+  failurePolicy: Fail
+  validationActions: [Deny]
+  autogen:
+    podControllers:
+      controllers: []
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        resources: ["pods"]
+        operations: ["CREATE"]
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        resources: ["pods/ephemeralcontainers"]
+        operations: ["UPDATE"]
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values: [claude-code-build, image-build]
+  validations:
+    - expression: >-
+        object.spec.?runtimeClassName.orValue('') == 'kata'
+        || !(object.spec.containers
+          + object.spec.?initContainers.orValue([])
+          + object.spec.?ephemeralContainers.orValue([])
+        ).exists(c, c.?securityContext.?privileged.orValue(false))
+      message: >-
+        A privileged container here must run under kata — set
+        spec.runtimeClassName: kata. This namespace is PSA-privileged, so on
+        runc these privileges would be the host's.

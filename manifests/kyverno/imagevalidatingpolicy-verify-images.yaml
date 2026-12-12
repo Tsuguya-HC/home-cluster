@@ -1,0 +1,69 @@
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: verify-image-signatures
+spec:
+  failurePolicy: Ignore
+  webhookConfiguration:
+    timeoutSeconds: 10
+  validationActions: [Audit]
+  autogen:
+    podControllers:
+      controllers: []
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        resources: ["pods"]
+        operations: ["CREATE", "UPDATE"]
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        resources: ["pods/ephemeralcontainers"]
+        operations: ["UPDATE"]
+  # 検証はイメージが同じでもレジストリへ問い合わせる。イメージの変わらない UPDATE を外さないと、
+  # Harbor が落ちている間ラベルや finalizer の更新まで拒否する。oldObject は CREATE では空。
+  matchConditions:
+    - name: images-set-or-changed
+      expression: >-
+        oldObject == null || !has(oldObject.spec)
+        || object.spec.containers.map(c, c.image) != oldObject.spec.containers.map(c, c.image)
+        || object.spec.?initContainers.orValue([]).map(c, c.image) != oldObject.spec.?initContainers.orValue([]).map(c, c.image)
+        || object.spec.?ephemeralContainers.orValue([]).map(c, c.image) != oldObject.spec.?ephemeralContainers.orValue([]).map(c, c.image)
+  matchImageReferences:
+    - glob: registry.infra.tgy.io/*
+  credentials:
+    secrets: [harbor-verify]
+  # 署名の置き場は 2 通りで、どちらか 1 つで検証できれば通す。
+  # - sameRepository: イメージと同じリポジトリ（public プロジェクト）
+  # - signaturesRepository: public な tools/signatures（private プロジェクト）。署名は digest に対する
+  #   署名でしかなく、公開してもイメージの中身は漏れない。
+  # プロジェクトを列挙しないので、新しいプロジェクトも自動で検証対象に入る。
+  attestors:
+    - name: sameRepository
+      cosign:
+        key:
+          data: |
+            -----BEGIN PUBLIC KEY-----
+            MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEEwj7kCwLmafF4470wPuk97Lhbho0
+            vEW3MUXEhm/9OLNUYmftu7R9VmlcnRl3CufXhVWRqpB/tbJXJWlYO5kV+g==
+            -----END PUBLIC KEY-----
+    - name: signaturesRepository
+      cosign:
+        key:
+          data: |
+            -----BEGIN PUBLIC KEY-----
+            MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEEwj7kCwLmafF4470wPuk97Lhbho0
+            vEW3MUXEhm/9OLNUYmftu7R9VmlcnRl3CufXhVWRqpB/tbJXJWlYO5kV+g==
+            -----END PUBLIC KEY-----
+        source:
+          repository: registry.infra.tgy.io/tools/signatures
+  validations:
+    - expression: >-
+        (images.containers + images.initContainers + images.ephemeralContainers).all(image,
+          verifyImageSignatures(image, [attestors.sameRepository]) > 0
+          || verifyImageSignatures(image, [attestors.signaturesRepository]) > 0)
+      message: Images from registry.infra.tgy.io must be signed with the cluster's cosign key.
+  validationConfigurations:
+    mutateDigest: true
+    verifyDigest: true
+    required: true

@@ -1,0 +1,87 @@
+# 常駐サービスを N100 (wn-01/wn-02) に寄せ、CPU を張り付かせる処理には 7940HS (wn-03) を
+# 寄せる。どちらも preferred なので、寄せ先が満杯・停止なら他のワーカーに乗る。
+#
+# - node.home.tgy.io/cpu を既に nodeSelector / required / preferred のどこかで指定している Pod は
+#   書いた側の意図を優先して触らない（再呼び出しで 2 重に足さないためにも要る）。
+# - weight 50: nodeAffinity の preferred の中で、Pod 自身が持つ weight 100 の項目を上回らない（podAntiAffinity・topologySpread とは比べられない）。
+# - DaemonSet の Pod は対象外（ノードごとに固定されるので意味が無い）。nodeName 済みの Pod
+#   （static Pod の mirror など）も同じ。
+# - control-plane の taint を許容している Pod は CP に乗る前提なので N100 へ寄せない。
+# - Job / Workflow が作る使い捨ての Pod は常駐ではないので N100 へ寄せない（重い namespace の
+#   ものは 7940HS 側で拾う）。
+# - autogen を空にしてあるのは、Deployment 等のテンプレートを変えると ArgoCD の desired とずれるため。
+# - 配置の好みでしかないので、webhook が落ちていても Pod の作成を止めない（Ignore）。
+#   式の評価に失敗しても黙って素通りするので、変えたら affinity の有無ごとに dry-run で結果を見る。
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
+metadata:
+  name: node-cpu-preference
+spec:
+  failurePolicy: Ignore
+  autogen:
+    podControllers:
+      controllers: []
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        resources: ["pods"]
+        operations: ["CREATE"]
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: [kube-system, kube-public, kube-node-lease, kyverno]
+  variables:
+    - name: saturating
+      expression: >-
+        request.namespace in ['claude-code', 'claude-code-build', 'image-build', 'ollama', 'talos-build']
+        || object.metadata.?labels[?'workload-class'].orValue('') == 'cpu-saturating'
+    - name: ownerKinds
+      expression: object.metadata.?ownerReferences.orValue([]).map(o, o.kind)
+    - name: term
+      expression: >-
+        Object.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution{
+          weight: 50,
+          preference: Object.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference{
+            matchExpressions: [Object.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchExpressions{
+              key: 'node.home.tgy.io/cpu',
+              operator: 'In',
+              values: [variables.saturating ? '7940hs' : 'n100']
+            }]
+          }
+        }
+  matchConditions:
+    - name: not-yet-scheduled
+      expression: object.spec.?nodeName.orValue('') == ''
+    - name: not-daemonset
+      expression: "!object.metadata.?ownerReferences.orValue([]).exists(o, o.kind == 'DaemonSet')"
+    - name: no-explicit-cpu-choice
+      expression: >-
+        !('node.home.tgy.io/cpu' in object.spec.?nodeSelector.orValue({}))
+        && !object.spec.?affinity.?nodeAffinity.?preferredDuringSchedulingIgnoredDuringExecution.orValue([])
+          .exists(t, t.preference.?matchExpressions.orValue([]).exists(e, e.key == 'node.home.tgy.io/cpu'))
+        && !object.spec.?affinity.?nodeAffinity.?requiredDuringSchedulingIgnoredDuringExecution.?nodeSelectorTerms.orValue([])
+          .exists(t, t.?matchExpressions.orValue([]).exists(e, e.key == 'node.home.tgy.io/cpu'))
+    - name: saturating-or-long-running
+      expression: >-
+        request.namespace in ['claude-code', 'claude-code-build', 'image-build', 'ollama', 'talos-build']
+        || object.metadata.?labels[?'workload-class'].orValue('') == 'cpu-saturating'
+        || (
+          !object.metadata.?ownerReferences.orValue([]).exists(o, o.kind in ['Job', 'Workflow'])
+          && !object.spec.?tolerations.orValue([]).exists(t,
+            t.?key.orValue('') == 'node-role.kubernetes.io/control-plane'
+            || (t.?operator.orValue('') == 'Exists' && t.?key.orValue('') == ''))
+        )
+  mutations:
+    # 型付きオブジェクトを入れたリストを value に渡すと Kyverno が panic する。空のリストを足してから
+    # 末尾に 1 件ずつ足す。
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: >-
+          (has(object.spec.affinity) ? [] : [JSONPatch{op: 'add', path: '/spec/affinity', value: Object.spec.affinity{}}])
+          + (object.spec.?affinity.?nodeAffinity.hasValue() ? []
+            : [JSONPatch{op: 'add', path: '/spec/affinity/nodeAffinity', value: Object.spec.affinity.nodeAffinity{}}])
+          + (object.spec.?affinity.?nodeAffinity.?preferredDuringSchedulingIgnoredDuringExecution.hasValue() ? []
+            : [JSONPatch{op: 'add', path: '/spec/affinity/nodeAffinity/preferredDuringSchedulingIgnoredDuringExecution', value: []}])
+          + [JSONPatch{op: 'add', path: '/spec/affinity/nodeAffinity/preferredDuringSchedulingIgnoredDuringExecution/-', value: variables.term}]

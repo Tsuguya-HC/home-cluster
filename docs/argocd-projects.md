@@ -69,6 +69,7 @@ ArgoCD AppProject でアプリケーションをドメインごとに分離し�
 | security | `*` | aquasecurity.github.io | Trivy CRDs |
 | security | MutatingWebhookConfiguration | admissionregistration.k8s.io | Kyverno |
 | security | `*` | kyverno.io | Kyverno ClusterPolicy 等 |
+| security | `*` | policies.kyverno.io | Kyverno の CEL ポリシー |
 | storage | ValidatingWebhookConfiguration | `*` | CNPG |
 | storage | MutatingWebhookConfiguration | `*` | CNPG |
 | storage | Namespace | `*` | ストレージ ns |

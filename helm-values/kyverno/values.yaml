@@ -46,6 +46,13 @@ backgroundController:
 reportsController:
   enabled: true
   replicas: 1
+  # pods/ephemeralcontainers に一致するポリシーは、この権限が無いと Ready にならない。
+  rbac:
+    clusterRole:
+      extraResources:
+        - apiGroups: [""]
+          resources: [pods/ephemeralcontainers]
+          verbs: [get, list, watch]
   resources:
     limits:
       memory: 256Mi

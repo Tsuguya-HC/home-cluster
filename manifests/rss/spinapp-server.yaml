@@ -9,7 +9,7 @@ metadata:
     # `relation "feeds" does not exist`.
     argocd.argoproj.io/sync-wave: "2"
 spec:
-  image: ghcr.io/tsuguya-hc/home-rss-server:v0.1.7@sha256:b272a0370768bbb520f192c1532269cf2a1f6ba6bfa0def2fb5838d92035f0ec
+  image: ghcr.io/tsuguya-hc/home-rss-server:v0.1.8@sha256:26d43a2ee2d4de3b4550538c3c0d5997c27d4dcc195f47558897c7511fde6bfb
   replicas: 1
   executor: containerd-shim-spin
   # db_ca_root is read once at pod start, so a CNPG CA rotation (~90 days)

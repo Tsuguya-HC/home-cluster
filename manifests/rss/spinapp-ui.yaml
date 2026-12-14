@@ -9,7 +9,7 @@ metadata:
     # `relation "feeds" does not exist`.
     argocd.argoproj.io/sync-wave: "2"
 spec:
-  image: ghcr.io/tsuguya-hc/home-rss-ui:v0.1.7@sha256:abd2fd93d45509ff4d3c0a981790614a783500a9e459742a4b55b512233c0992
+  image: ghcr.io/tsuguya-hc/home-rss-ui:v0.1.8@sha256:9e04b6fa7ec7c08569d96b36ad64be7c4d3c179a134ce9987c963d84880b0267
   replicas: 1
   executor: containerd-shim-spin
   imagePullSecrets:

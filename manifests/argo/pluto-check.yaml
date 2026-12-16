@@ -120,7 +120,7 @@ spec:
 
     - name: detect-in-cluster
       script:
-        image: us-docker.pkg.dev/fairwinds-ops/oss/pluto:v5.24.6@sha256:4c23d1a638b8d2e8a107a89994e557798225a866c025fb1f1083648b2bd1b90d
+        image: us-docker.pkg.dev/fairwinds-ops/oss/pluto:v5.24.7@sha256:7841d30921f1d8554778b62ca7645eed685f8714e97c23156c8337f8278e3ec1
         resources:
           requests:
             cpu: 10m
@@ -142,7 +142,7 @@ spec:
 
     - name: detect-helm
       script:
-        image: us-docker.pkg.dev/fairwinds-ops/oss/pluto:v5.24.6@sha256:4c23d1a638b8d2e8a107a89994e557798225a866c025fb1f1083648b2bd1b90d
+        image: us-docker.pkg.dev/fairwinds-ops/oss/pluto:v5.24.7@sha256:7841d30921f1d8554778b62ca7645eed685f8714e97c23156c8337f8278e3ec1
         resources:
           requests:
             cpu: 10m

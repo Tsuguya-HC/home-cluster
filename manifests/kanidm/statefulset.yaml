@@ -79,7 +79,7 @@ spec:
             readOnlyRootFilesystem: true
       containers:
         - name: kanidm
-          image: docker.io/kanidm/server:1.12.2@sha256:603e4586ebde5a6f90d4ba579f44a25813d831da80576906208bd4df248ecbea
+          image: docker.io/kanidm/server:1.12.4@sha256:d806c9b1ed39ee066b4128afc09d9b5ede5dd815e6b9ee272aef44f21976677f
           args:
             - kanidmd
             - server

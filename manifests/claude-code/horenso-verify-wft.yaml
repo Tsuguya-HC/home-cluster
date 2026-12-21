@@ -97,7 +97,7 @@ spec:
         - name: postgres
           # 本番（CNPG）は PostgreSQL 18。メジャーを揃えてある。
           # Kyverno の署名検証は registry.infra.tgy.io/* のみが対象なので上流イメージで通る
-          image: postgres:18-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
+          image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
           # emissary executor はイメージの entrypoint を知る必要があり、
           # 自分の index に無いものは registry へ問い合わせに行く。argo から
           # docker.io への egress は無いので、そこで Pod が Pending のまま止まる。

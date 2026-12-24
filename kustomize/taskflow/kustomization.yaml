@@ -10,19 +10,7 @@ kind: Kustomization
 # .github/schemas/flow.tgy.io/*.json も同じ commit の CRD から作る。手で上げるときは、
 # イメージの digest を書き換えてから scripts/align-taskflow.sh を実行すると残りが揃う。
 #
-# あれは飾りではなく、_kubeconform.yml が -schema-location で読み込んで manifests/ と apps/ を
-# -strict で検査している（manifests/claude-code/ の TaskFlow / Task がこれに掛かる）。再生成を
-# 強制する仕組みは無いので、忘れるとミラーだけが古い CRD を語り続ける — 2026-09-05 に実際
-# 2 週間ずれており（最後の再生成が #733）、消えたフィールドを使った manifest を -strict が
-# 誤って通す状態だった。忘れても CI は緑のままなので、気づく手段はこの行しかない。
-#
-# 逆方向（イメージが CRD/RBAC より先に進む）のドリフトも構造的に起こりうる。Argo のビルドは
-# *.go 等の変更でのみ発火し config/ 単独では発火しないが、kubebuilder では CRD/RBAC が Go の
-# マーカーから make manifests で生成されるため、Go 変更と config/default 変更は同一コミットに
-# 同居しやすい。つまりコードが変わってイメージだけ自動マージされると、新しいコントローラ
-# バイナリが古い CRD/RBAC のまま動く（forbidden エラーに直結する）。対策として renovate.jsonc
-# で controller / agent-sidecar の両イメージも automerge: false にし、?ref= と一緒に人が
-# 上げる運用にしている（検証は #687）。
+# イメージだけが先に進むと、新しいコントローラが古い CRD/RBAC のまま動いて forbidden になる。
 #
 # この ref は Renovate の kustomize manager に github-tags dep として抽出される（commit SHA
 # でも currentValue にそのまま入る＝manager が見ていないから安全、ではない）。GITHUB_COM_TOKEN

@@ -88,7 +88,7 @@ spec:
 
             scripts/align-taskflow.sh
 
-            git add kustomize/taskflow/kustomization.yaml .github/schemas/flow.tgy.io
+            git add kustomize/taskflow .github/schemas/flow.tgy.io
             if git diff --cached --quiet; then
               echo "already aligned — nothing to commit"
               exit 0

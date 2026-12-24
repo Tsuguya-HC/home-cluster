@@ -99,6 +99,7 @@ jobs:
               - '.github/schemas/**'
               - 'scripts/kustomize-rbac.py'
               - 'scripts/kustomize-rbac-allow.txt'
+              - 'scripts/align-taskflow.sh'
               - '.github/workflows/_kubeconform.yml'
               - 'aqua.yaml'
               - 'aqua-checksums.json'

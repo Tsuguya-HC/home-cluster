@@ -240,7 +240,7 @@
     {
       "description": [
         "kustomize/taskflow/kustomization.yaml の remote base ?ref= は commit SHA ピンで、",
-        "人が images の digest と同じ commit へ揃えて上げる運用（検証は home-cluster#687）。",
+        "taskflow-align が images の digest と同じ commit へ揃える。",
         "Renovate の kustomize manager は commit SHA の ref も github-tags として抽出する",
         "（manager が見ていないから安全、ではない）。lookup まで走らせても updates: [] には",
         "なる（実測済み）が理由は確定していない — 実測時点で upstream にタグ/リリースが 0 件",
@@ -384,17 +384,10 @@
     },
     {
       "description": [
-        "taskflow は Tsuguya-HC/taskflow 1 リポジトリから 3 つの成果物を出す: remote base の",
-        "?ref=、controller image、agent-sidecar image。この 3 つは同じ commit を指している",
-        "必要がある（検証は home-cluster#687）。?ref= 側は上の github-tags ルールで自動更新を",
-        "止めてあるが、イメージだけを patch/digest 自動マージのままにすると、その skew が",
-        "毎回・自動で起きる: Argo のビルドは *.go 等の変更でのみ発火し config/ 単独では",
-        "発火しないが、kubebuilder では CRD/RBAC が Go のマーカーから make manifests で",
-        "生成されるため、Go 変更と config/default 変更は同一コミットに同居しやすい。つまり",
-        "コードが変わってイメージだけ自動マージされると、新しいバイナリが古い CRD/RBAC の",
-        "まま動く（forbidden エラーに直結する）。3 つが揃っているかを人が保証できるまでの",
-        "手動ゲートとして、この 2 イメージだけ automerge を止める。enabled: false ではなく",
-        "automerge: false なのは、digest が動いたこと自体は PR で知りたいため。"
+        "taskflow の remote base の ?ref=、controller image、agent-sidecar image は同じ commit を",
+        "指していなければならない。Renovate が動かすのはイメージだけで、残りは taskflow-align が",
+        "この PR のブランチへ足す。それまでは scripts/align-taskflow.sh --check が CI を落とすので、",
+        "揃う前に自動マージされることはない。2 イメージを別の PR に分けると永久に揃わない。"
       ],
       "matchDatasources": ["docker"],
       "matchPackageNames": [
@@ -402,7 +395,7 @@
         "registry.infra.tgy.io/tools/agent-sidecar"
       ],
       "groupName": "taskflow",
-      "automerge": false
+      "automerge": true
     },
     {
       "description": "Group QNAP CSI packages (chart version + all images)",

@@ -387,7 +387,9 @@
         "taskflow の remote base の ?ref=、controller image、agent-sidecar image は同じ commit を",
         "指していなければならない。Renovate が動かすのはイメージだけで、残りは taskflow-align が",
         "この PR のブランチへ足す。それまでは scripts/align-taskflow.sh --check が CI を落とすので、",
-        "揃う前に自動マージされることはない。2 イメージを別の PR に分けると永久に揃わない。"
+        "揃う前に自動マージされることはない。2 イメージを別の PR に分けると永久に揃わない。",
+        "PR 数の上限からは外す。人を待つ PR が溜まって上限に達している間この PR が出ないと、",
+        "固定中の digest が Harbor の retention で消える。"
       ],
       "matchDatasources": ["docker"],
       "matchPackageNames": [
@@ -395,7 +397,9 @@
         "registry.infra.tgy.io/tools/agent-sidecar"
       ],
       "groupName": "taskflow",
-      "automerge": true
+      "automerge": true,
+      "prConcurrentLimit": 0,
+      "prHourlyLimit": 0
     },
     {
       "description": "Group QNAP CSI packages (chart version + all images)",

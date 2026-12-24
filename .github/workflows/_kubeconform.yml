@@ -39,6 +39,9 @@ jobs:
             -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
             -summary apps/
 
+      - name: Check that the taskflow ref matches its images
+        run: scripts/align-taskflow.sh --check
+
       - name: Validate kustomize renders
         run: |
           set -euo pipefail

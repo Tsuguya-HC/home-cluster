@@ -37,6 +37,9 @@ rules:
   - apiGroups: [argoproj.io]
     resources: [workflowtemplates, clusterworkflowtemplates]
     verbs: [get, list]
+  - apiGroups: [flow.tgy.io]
+    resources: [taskhandlers]
+    verbs: [get, list]
   # 検証鍵と署名リポジトリの対応表をポリシーから引くため。鍵をこの監査に
   # 複製すると、片方だけ回した瞬間に「Kyverno は落とすがここは通す」嘘の
   # 監査になる。出所はポリシーひとつに保つ。
@@ -181,6 +184,13 @@ spec:
 
               kubectl get workflowtemplates,clusterworkflowtemplates -A -o json \
                 | jq -r '.items[].spec.templates[]? | [.container.image?, .script.image?] | .[] | select(. != null)'
+
+              kubectl get taskhandlers.flow.tgy.io -A -o json \
+                | jq -r '.items[].spec | .. | objects | .image? | strings'
+
+              # コントローラが作る Pod のイメージは、コントローラ自身の env で渡される。
+              kubectl get deployments,statefulsets,daemonsets,cronjobs -A -o json \
+                | jq -r '.items[].spec | .. | objects | .env? | arrays | .[].value? | strings'
             } | { grep '^registry\.infra\.tgy\.io/' || true; } | sort -u > /tmp/images.txt
 
             echo "auditing $(wc -l < /tmp/images.txt) distinct first-party image reference(s)"

@@ -1,0 +1,125 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: taskflow-align-executor
+  namespace: argo
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: taskflow-align-executor
+  namespace: argo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: argo-workflows-edit
+subjects:
+  - kind: ServiceAccount
+    name: taskflow-align-executor
+    namespace: argo
+---
+# Renovate の taskflow PR はイメージの digest しか動かさない。?ref= と CRD のスキーマを
+# 同じ commit に揃えて PR のブランチへ足す。Renovate が rebase するとこの commit は落ち、
+# その synchronize でもう一度足される。
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: taskflow-align
+  namespace: argo
+spec:
+  serviceAccountName: taskflow-align-executor
+  entrypoint: main
+  activeDeadlineSeconds: 600
+  synchronization:
+    mutexes:
+      - name: taskflow-align
+  podMetadata:
+    labels:
+      taskflow-align: "true"
+  templates:
+    - name: main
+      volumes:
+        - name: workspace
+          emptyDir: {}
+        - name: github-token
+          emptyDir: {}
+        - name: github-app-secret
+          secret:
+            secretName: aqua-checksum-github-app-private-key
+      initContainers:
+        - name: github-auth
+          image: registry.infra.tgy.io/tools/argo-tools:latest@sha256:aaf50f2677b5089678e8633d7f749f9d1009321fdc1fa9ae9fb9bceaed7a6bbd
+          command: [github-auth.sh]
+          env:
+            - name: GITHUB_APP_ID
+              value: "5008624"
+            - name: GITHUB_REPO
+              value: Tsuguya-HC/home-cluster
+          securityContext:
+            runAsUser: 65532
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: github-app-secret
+              mountPath: /github-app
+              readOnly: true
+            - name: github-token
+              mountPath: /github-token
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+      container:
+        image: registry.infra.tgy.io/tools/argo-tools:latest@sha256:aaf50f2677b5089678e8633d7f749f9d1009321fdc1fa9ae9fb9bceaed7a6bbd
+        command: [sh, -c]
+        args:
+          - |
+            set -eu
+            GH_TOKEN=$(cat /github-token/token)
+            export GH_TOKEN
+
+            git clone --depth 1 --branch renovate/taskflow \
+              "https://x-access-token:${GH_TOKEN}@github.com/Tsuguya-HC/home-cluster.git" /workspace
+            cd /workspace
+
+            scripts/align-taskflow.sh
+
+            git add kustomize/taskflow .github/schemas/flow.tgy.io
+            if git diff --cached --quiet; then
+              echo "already aligned — nothing to commit"
+              exit 0
+            fi
+            github-signed-commit.sh \
+              -r Tsuguya-HC/home-cluster \
+              -b renovate/taskflow \
+              -m "Align the taskflow ref and CRD schemas with the images"
+        env:
+          - name: HOME
+            value: /workspace
+          # clone したディレクトリの所有者と git を動かす uid が違うため。
+          - name: GIT_CONFIG_COUNT
+            value: "1"
+          - name: GIT_CONFIG_KEY_0
+            value: safe.directory
+          - name: GIT_CONFIG_VALUE_0
+            value: /workspace
+        volumeMounts:
+          - name: workspace
+            mountPath: /workspace
+          - name: github-token
+            mountPath: /github-token
+            readOnly: true
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
+        resources:
+          requests:
+            cpu: 10m
+            memory: 64Mi
+          limits:
+            memory: 256Mi

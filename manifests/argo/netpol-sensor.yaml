@@ -18,6 +18,7 @@ spec:
           - task-dispatch
           - renovate-webhook
           - aqua-checksum
+          - taskflow-align
           - pr-review-dispatch
   ingressDeny:
     - fromEntities:

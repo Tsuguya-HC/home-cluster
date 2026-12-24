@@ -1,0 +1,60 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Sensor
+metadata:
+  name: taskflow-align
+  namespace: argo
+spec:
+  template:
+    serviceAccountName: workflow-executor
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
+      seccompProfile:
+        type: RuntimeDefault
+    container:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          memory: 64Mi
+      securityContext:
+        readOnlyRootFilesystem: true
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: [ALL]
+  dependencies:
+    - name: home-cluster
+      eventSourceName: github-webhook
+      eventName: renovate-home-cluster
+      filters:
+        script: |-
+          if event.body == nil then return false end
+          local pr = event.body.pull_request
+          if pr == nil then return false end
+          local action = event.body.action
+          if action ~= "opened" and action ~= "synchronize" and action ~= "reopened" then
+            return false
+          end
+          if pr.state ~= "open" or pr.head == nil then return false end
+          if pr.head.ref ~= "renovate/taskflow" then return false end
+          -- fork の同名ブランチで起動させない。
+          if pr.head.repo == nil or event.body.repository == nil then return false end
+          return pr.head.repo.full_name == event.body.repository.full_name
+  triggers:
+    - template:
+        name: taskflow-align
+        argoWorkflow:
+          operation: submit
+          source:
+            resource:
+              apiVersion: argoproj.io/v1alpha1
+              kind: Workflow
+              metadata:
+                generateName: taskflow-align-
+                namespace: argo
+              spec:
+                workflowTemplateRef:
+                  name: taskflow-align

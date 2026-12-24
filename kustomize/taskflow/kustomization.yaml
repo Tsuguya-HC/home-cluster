@@ -6,15 +6,9 @@ kind: Kustomization
 # イメージの差し替えとクラスタ固有の patch だけ（設計 §14: 「どう動くか」は taskflow、
 # 「何ができるか」は home-cluster）。
 #
-# ref は commit SHA でのピン。git-refs で main の HEAD を追わせると CRD だけがイメージより
-# 先に進む（ビルド完了前に digest が動く）ため、CRD / RBAC が変わったときに、下の images の
-# digest と同じ commit へ人が揃えて上げる。両者が同じ commit を指しているかの検証は #687。
-#
-# **この ref を上げるときは .github/schemas/flow.tgy.io/*.json も同じ commit から再生成する。**
-#
-#   for c in tasks taskflows taskhandlers; do
-#     python3 scripts/crd2schema.py ../taskflow/config/crd/bases/flow.tgy.io_$c.yaml .github/schemas/flow.tgy.io
-#   done
+# ref は commit SHA でのピンで、下の 2 イメージと同じ commit を指していること。
+# .github/schemas/flow.tgy.io/*.json も同じ commit の CRD から作る。手で上げるときは、
+# イメージの digest を書き換えてから scripts/align-taskflow.sh を実行すると残りが揃う。
 #
 # あれは飾りではなく、_kubeconform.yml が -schema-location で読み込んで manifests/ と apps/ を
 # -strict で検査している（manifests/claude-code/ の TaskFlow / Task がこれに掛かる）。再生成を

@@ -42,6 +42,8 @@ spec:
         - matchLabels:
             sensor-name: aqua-checksum
         - matchLabels:
+            sensor-name: taskflow-align
+        - matchLabels:
             sensor-name: pr-review-dispatch
       toPorts:
         - ports:

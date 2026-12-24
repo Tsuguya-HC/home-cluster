@@ -45,6 +45,9 @@ spec:
             image-digest-audit: "true"
             io.kubernetes.pod.namespace: argo
         - matchLabels:
+            taskflow-align: "true"
+            io.kubernetes.pod.namespace: argo
+        - matchLabels:
             renovate: "true"
             io.kubernetes.pod.namespace: argo
       toPorts:

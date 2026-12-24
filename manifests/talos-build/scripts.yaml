@@ -22,7 +22,7 @@ data:
     mkdir -p "$OUT"
 
     DIGEST=$(crane digest "${REPO}:${VERSION}") || fail "${REPO}:${VERSION} の digest を引けなかった"
-    printf '%s' "$DIGEST" | grep -qE '^sha256:[0-9a-f]{64}$' || fail "digest の形が想定外: ${DIGEST}"
+    printf '%s' "$DIGEST" | grep -E '^sha256:[0-9a-f]{64}$' > /dev/null || fail "digest の形が想定外: ${DIGEST}"
 
     # 署名が縛るのは digest だけでタグは含まない。同じ署名者の別の版をこのタグへ付け替えても
     # 署名検証は通るので、版との対応は下の一覧の中身で確かめる。
@@ -187,7 +187,7 @@ data:
     chmod +x /tmp/gh
     export PATH="/tmp:$PATH"
 
-    _apk=/tmp/apk; mkdir -p $_apk/etc/apk; cp -r /etc/apk/keys $_apk/etc/apk/
+    _apk=/tmp/apk; mkdir -p $_apk/etc/apk; cp -R /etc/apk/keys $_apk/etc/apk/
     apk add --root $_apk --initdb --usermode --no-cache \
       --repositories-file /etc/apk/repositories 7zip > /dev/null
     export PATH="$_apk/usr/bin:$PATH" LD_LIBRARY_PATH="$_apk/usr/lib:$_apk/lib"

@@ -22,7 +22,6 @@ manifests/claude-code/taskflow-pr-review.yaml::SC2154::trap 'kill -TERM $pid 2>/
 # 単引用符の中の `$` / バッククォート。printf のフォーマットに書いた Markdown のコード表記と、
 # 呼び出し先のシェルで展開させるために渡している `sh -c '...'` / `bash -c "$..."`。誤検知。
 kustomize/taskflow-review/flow/implement/base/handler.yaml::SC2016::TEST_RUN='bash -c "$REPO_TEST_BODY" scripts/test.sh'
-kustomize/taskflow-review/flow/implement/base/handler.yaml::SC2016::as_agent sh -c 'cd /scratch/src && idx=$(mktemp) && cp .git/index "$idx" && GIT_INDEX_FILE="$idx" git add -A && GIT_INDEX_FILE="$idx" git write-tree; rc=$?; rm -f "$idx"; exit $rc'
 kustomize/taskflow-review/flow/judge/base/handler.yaml::SC2016::printf '\n仕分けが見た PR の head: `%s`\n' "$HEAD_SHA" >> /workspace/fix/report.md \
 manifests/claude-code/weekly-inventory-cwf.yaml::SC2016::printf 'ArgoCD Synced: `%s`\n' "$APPS"
 manifests/claude-code/weekly-inventory-cwf.yaml::SC2016::printf 'CNP を持つ namespace: `%s/%s`\n' "$CNP_NS" "$ALL_NS")

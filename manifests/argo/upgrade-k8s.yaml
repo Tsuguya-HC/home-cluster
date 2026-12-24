@@ -161,7 +161,7 @@ spec:
 
             echo "Version change: ${OLD_VER} -> ${NEW_VER}"
 
-            if echo "$DIFF" | grep -q '^[+-]talosVersion:'; then
+            if echo "$DIFF" | grep '^[+-]talosVersion:' > /dev/null; then
               echo "ERROR: talosVersion changed simultaneously. Separate upgrade required."
               exit 1
             fi

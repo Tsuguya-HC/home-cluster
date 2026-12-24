@@ -268,7 +268,7 @@ spec:
             --model review \
             --allowedTools Edit,Read,Bash,Glob,Grep,Write
 
-          if ! git diff --quiet HEAD || git ls-files --others --exclude-standard | grep -q .; then
+          if ! git diff --quiet HEAD || [ -n "$(git ls-files --others --exclude-standard)" ]; then
             :
           else
             echo "No changes made by Claude"

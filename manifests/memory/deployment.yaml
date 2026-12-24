@@ -25,7 +25,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: memory
-          image: registry.infra.tgy.io/tools/memory:latest@sha256:849d340a89dda4004f034cf039b1d1eff279953168b4c389cb217447138e50c6
+          image: registry.infra.tgy.io/tools/memory:latest@sha256:d3ae4fb0aee9a3369ac1edab43878b9d814100935582306a071e9c48c4436869
           ports:
             - containerPort: 3000
               protocol: TCP

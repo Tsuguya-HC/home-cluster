@@ -80,7 +80,7 @@ patches:
       # digest で固定する。
       - op: replace
         path: /spec/jobTemplate/template/spec/containers/0/image
-        value: registry.infra.tgy.io/agents/runner:latest@sha256:5d35901a1de6cdf11498141bed3f92912c5b0b0aa676dc3fb453b6bc7579234c
+        value: registry.infra.tgy.io/agents/runner:latest@sha256:3d57a1c255b472c954523c4dd9f2abc3d011a785a54f3b9462176730c2af798c
       - op: replace
         path: /spec/jobTemplate/template/spec/containers/0/command
         value: [bash, -c]

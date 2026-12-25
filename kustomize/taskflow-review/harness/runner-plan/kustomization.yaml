@@ -42,7 +42,7 @@ patches:
       # digest で固定する。
       - op: replace
         path: /spec/jobTemplate/template/spec/containers/0/image
-        value: registry.infra.tgy.io/agents/runner:latest@sha256:b5321b342fe91a1bd35ec65946cf5d68130494242b701d280c2d83c66f005395
+        value: registry.infra.tgy.io/agents/runner:latest@sha256:5d35901a1de6cdf11498141bed3f92912c5b0b0aa676dc3fb453b6bc7579234c
       - op: replace
         path: /spec/jobTemplate/template/spec/containers/0/command
         value: [node, /opt/runner/dist/main.js, run, plan]

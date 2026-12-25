@@ -79,7 +79,7 @@ spec:
               limits: {memory: 64Mi}
         containers:
           - name: agent
-            image: registry.infra.tgy.io/agents/runner@sha256:b5321b342fe91a1bd35ec65946cf5d68130494242b701d280c2d83c66f005395
+            image: registry.infra.tgy.io/agents/runner@sha256:5d35901a1de6cdf11498141bed3f92912c5b0b0aa676dc3fb453b6bc7579234c
             workingDir: /workspace
             command: [bash, -c]
             args:

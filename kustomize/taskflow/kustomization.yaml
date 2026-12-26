@@ -21,7 +21,7 @@ kind: Kustomization
 # 実測していない。この不確実性に賭けず、renovate.jsonc の packageRules で明示的に
 # enabled: false にして止めている。
 resources:
-  - https://github.com/Tsuguya-HC/taskflow//config/default?ref=d292549db589e0fd468184d49c5475244bf438ee
+  - https://github.com/Tsuguya-HC/taskflow//config/default?ref=eef04edd00310463a154e2ba48086c6ad33363ce
 
 # newTag と digest を分けて併記すると、Renovate の kustomize manager が
 # invalid-dependency-specification で抽出を捨て、digest が自動更新されなくなる
@@ -31,7 +31,7 @@ resources:
 images:
   - name: controller
     newName: registry.infra.tgy.io/tools/taskflow
-    newTag: latest@sha256:2988bbc961e8a939fd0570191a6dee37e82b32b91c6d9a891f44ac1d8c4764b5
+    newTag: latest@sha256:398c6c0b6f8931095c82ec4c144bbb23b756f372711cde6dcdc8547e5792bbaa
 
 patches:
   # 全 namespace restricted 運用に合わせる（config/default の Namespace にはラベルが無い）
@@ -75,7 +75,7 @@ patches:
               - name: manager
                 env:
                   - name: SIDECAR_IMAGE
-                    value: registry.infra.tgy.io/tools/agent-sidecar:latest@sha256:2409cd618e0903299248c6fd79850a9851aaafc5a78d45dc51b0e6279d2a75d0
+                    value: registry.infra.tgy.io/tools/agent-sidecar:latest@sha256:39f2e7a0cbfd12c542409345abc478059d2d9db1747b51d12d2692a1000f0f20
 
   # 送り役 Job は Task の namespace で動き、そこに Secret taskflow-archive-s3 と、送り側・filer の
   # 受け側の両方の CNP が要る。欠けた namespace の Task は記録が送られないまま消え、再送されない。

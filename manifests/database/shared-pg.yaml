@@ -8,6 +8,10 @@ spec:
     serverCASecret: shared-pg-server-tls
     serverTLSSecret: shared-pg-server-tls
   instances: 2
+  # プライマリの更新は、レプリカを先に昇格させてから行う。既定の restart はその場で再起動し、
+  # smart shutdown が接続の切断を待つ間、全 DB が止まる（2026-12-29、約 3 分。Harbor も落ちた）。
+  primaryUpdateMethod: switchover
+  smartShutdownTimeout: 0
   resources:
     requests:
       cpu: 10m

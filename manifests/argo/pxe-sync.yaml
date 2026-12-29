@@ -182,7 +182,7 @@ spec:
             capabilities:
               drop: [ALL]
         - name: talosctl
-          image: registry.infra.tgy.io/tools/talos-tools:latest@sha256:30605c7f0316f468e499bf5bd6f4389139d5e9f2cb70c1394badacee3a745b74
+          image: registry.infra.tgy.io/tools/talos-tools:latest@sha256:96b1a086d5968443d81e57c2b114078f9a95419f35150f66d9852ae9e6e8bb0f
           command: [cp, /usr/local/bin/talosctl, /tools/talosctl]
           resources:
             requests:

@@ -21,7 +21,7 @@ kind: Kustomization
 # 実測していない。この不確実性に賭けず、renovate.jsonc の packageRules で明示的に
 # enabled: false にして止めている。
 resources:
-  - https://github.com/Tsuguya-HC/taskflow//config/default?ref=9580820e2c616d29d726ad964f4b6ce2d30df00e
+  - https://github.com/Tsuguya-HC/taskflow//config/default?ref=f1d1eedf30feb5246895269f3f064d36de990910
 
 # newTag と digest を分けて併記すると、Renovate の kustomize manager が
 # invalid-dependency-specification で抽出を捨て、digest が自動更新されなくなる

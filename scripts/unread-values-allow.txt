@@ -17,8 +17,6 @@
 helm-values/seaweedfs/values.yaml::filer.replicas
 helm-values/seaweedfs/values.yaml::filer.data.type
 helm-values/seaweedfs/values.yaml::filer.logs.type
-helm-values/seaweedfs/values.yaml::filer.nodeSelector
-helm-values/seaweedfs/values.yaml::filer.tolerations
 helm-values/seaweedfs/values.yaml::filer.extraVolumes
 helm-values/seaweedfs/values.yaml::filer.extraVolumeMounts
 helm-values/seaweedfs/values.yaml::filer.resources.requests.cpu

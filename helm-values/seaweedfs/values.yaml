@@ -107,12 +107,6 @@ filer:
       memory: 256Mi
     limits:
       memory: 1536Mi
-  nodeSelector: |
-    kubernetes.io/hostname: wn-02
-  tolerations: |
-    - key: memory-constrained
-      operator: Exists
-      effect: NoSchedule
   podSecurityContext:
     enabled: true
     runAsNonRoot: true

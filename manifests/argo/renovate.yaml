@@ -93,7 +93,7 @@ spec:
             limits:
               memory: 64Mi
       container:
-        image: ghcr.io/renovatebot/renovate:44.167.5@sha256:c33150ec6407624a9399a2d827fd125becafdbe4519d7584488cbdd17f99081e
+        image: ghcr.io/renovatebot/renovate:45.57.3@sha256:d45927a3c39596a607d78a758bbf3aaa65689d1e7f9da6dd7782e3361c320cf9
         command: [sh, -c]
         args:
           - |

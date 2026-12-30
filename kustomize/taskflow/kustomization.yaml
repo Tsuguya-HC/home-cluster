@@ -31,7 +31,7 @@ resources:
 images:
   - name: controller
     newName: registry.infra.tgy.io/tools/taskflow
-    newTag: latest@sha256:65760dbf217aea050a145b67c444595b35a625e2ced19208a117a98f377dae78
+    newTag: latest@sha256:2c4ca2a4ad68d5f45f0fd785a637599969ecf6802230f49eac6faa31cad8a018
 
 patches:
   # 全 namespace restricted 運用に合わせる（config/default の Namespace にはラベルが無い）
@@ -75,7 +75,7 @@ patches:
               - name: manager
                 env:
                   - name: SIDECAR_IMAGE
-                    value: registry.infra.tgy.io/tools/agent-sidecar:latest@sha256:bddfa3714664aa15404de20d4062a16ecb1aaede3b87834992317220174cc97c
+                    value: registry.infra.tgy.io/tools/agent-sidecar:latest@sha256:452943ce6210a525ffe1ad5c9bc7ae00c726b54d9b59c75c1642297d352b3015
 
   # 送り役 Job は Task の namespace で動き、そこに Secret taskflow-archive-s3 と、送り側・filer の
   # 受け側の両方の CNP が要る。欠けた namespace の Task は記録が送られないまま消え、再送されない。
